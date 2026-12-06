@@ -54,7 +54,7 @@ Prepare a clean, reproducible pure-`pip` Python environment on Windows, create t
 
 ---
 
-## Milestone 1: Database Layer, Seeded History & Hybrid Dataset Generation (Hours 2–6 | Priority: MVP | Parallel Track)
+## Milestone 1: Database Layer, Seeded History & Hybrid Dataset Generation (Hours 2–6 | Priority: MVP | Parallel Track | Status: Completed)
 
 ### 1. Objective
 Stand up the SQLite persistence layer (`4` tables) and generate/curate both the 4-class training/evaluation document dataset and realistic seeded vendor transaction history, while Dev B builds the Streamlit UI layout in parallel.
@@ -65,12 +65,12 @@ Stand up the SQLite persistence layer (`4` tables) and generate/curate both the 
 * **Dev B (Parallel):** Initial Streamlit UI skeleton (`F6`) wired to mock data from Task 0.3.
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 1.1 (Dev A):** Create `src/database.py` (table creation for `vendors`, `documents`, `historical_transactions`, `risk_flags`; indexes; `seed_database()`, `get_or_create_vendor()`, `check_duplicates()`, `save_document_result()`, `list_documents()`, `get_document()`, `update_review_status()`, `get_vendor_history()`).
-* **Task 1.2 (Dev A):** Create `scripts/generate_dataset.py` to build:
+* **Task 1.1 (Dev A) [Done]:** Create `src/database.py` (table creation for `vendors`, `documents`, `historical_transactions`, `risk_flags`; indexes; `seed_database()`, `get_or_create_vendor()`, `check_duplicates()`, `save_document_result()`, `list_documents()`, `get_document()`, `update_review_status()`, `get_vendor_history()`).
+* **Task 1.2 (Dev A) [Done]:** Create `scripts/generate_dataset.py` to build:
   * `data/processed/documents_dataset.csv` (balanced labeled text corpus across the 4 classes with varied wording/templates).
   * `data/processed/seeded_vendor_history.csv` (e.g., 8–10 realistic vendors with 10–15 historical transactions each).
   * `data/samples/` containing 6 ready-to-demo PDF/PNG files (normal invoice, duplicate invoice, extreme high-amount outlier invoice, receipt, contract, bank statement).
-* **Task 1.3 (Dev B — Parallel):** Build initial `app.py` UI layout using mock payloads: header, single-file upload panel, 2-column inspection view (preview + classification/extracted fields + risk gauge/flags), and review queue table.
+* **Task 1.3 (Dev B — Parallel) [Done]:** Build initial `app.py` UI layout using mock payloads: header, single-file upload panel, 2-column inspection view (preview + classification/extracted fields + risk gauge/flags), and review queue table.
 
 ### 4. Dependencies on Previous Tasks
 * Milestone 0 (`requirements.txt`, `src/config.py`, `src/mock_data.py`).

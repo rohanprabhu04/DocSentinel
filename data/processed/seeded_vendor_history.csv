@@ -1,0 +1,99 @@
+vendor_name,doc_number,doc_type,transaction_date,total_amount
+Apex Supplies Pvt Ltd,INV-2026-0702,Invoice,2026-01-10,11760.62
+Apex Supplies Pvt Ltd,INV-2026-0720,Invoice,2026-02-12,11059.02
+Apex Supplies Pvt Ltd,INV-2026-0736,Invoice,2026-03-05,11727.15
+Apex Supplies Pvt Ltd,INV-2026-0758,Invoice,2026-03-17,10559.09
+Apex Supplies Pvt Ltd,INV-2026-0769,Invoice,2026-04-09,12029.97
+Apex Supplies Pvt Ltd,INV-2026-0786,Invoice,2026-05-08,12951.92
+Apex Supplies Pvt Ltd,INV-2026-0806,Invoice,2026-06-02,11069.06
+Apex Supplies Pvt Ltd,INV-2026-0823,Invoice,2026-06-20,10795.48
+Apex Supplies Pvt Ltd,INV-2026-0841,Invoice,2026-07-17,12937.59
+Apex Supplies Pvt Ltd,INV-2026-0856,Invoice,2026-08-07,10577.87
+Apex Supplies Pvt Ltd,INV-2026-0940,Invoice,2026-09-25,10900.0
+Apex Supplies Pvt Ltd,INV-2026-0988,Invoice,2026-10-19,12450.0
+Horizon Tech Solutions,HTS-2026-0708,Invoice,2026-01-14,42035.57
+Horizon Tech Solutions,HTS-2026-0724,Invoice,2026-02-12,50355.45
+Horizon Tech Solutions,HTS-2026-0743,Invoice,2026-03-05,39703.91
+Horizon Tech Solutions,HTS-2026-0759,Invoice,2026-03-19,42682.12
+Horizon Tech Solutions,HTS-2026-0769,Invoice,2026-04-17,43719.61
+Horizon Tech Solutions,HTS-2026-0794,Invoice,2026-04-30,41988.48
+Horizon Tech Solutions,HTS-2026-0810,Invoice,2026-05-30,41094.25
+Horizon Tech Solutions,HTS-2026-0828,Invoice,2026-06-15,44944.92
+Horizon Tech Solutions,HTS-2026-0839,Invoice,2026-07-06,43099.69
+Horizon Tech Solutions,HTS-2026-0855,Invoice,2026-08-06,43734.93
+Horizon Tech Solutions,HTS-2026-0874,Invoice,2026-08-27,39950.97
+Metro Office Mart,RCP-2026-0707,Receipt,2026-01-15,1428.65
+Metro Office Mart,RCP-2026-0723,Receipt,2026-02-02,1570.69
+Metro Office Mart,RCP-2026-0736,Receipt,2026-03-01,1730.22
+Metro Office Mart,RCP-2026-0756,Receipt,2026-03-29,1644.89
+Metro Office Mart,RCP-2026-0769,Receipt,2026-04-19,1362.05
+Metro Office Mart,RCP-2026-0792,Receipt,2026-05-01,1472.92
+Metro Office Mart,RCP-2026-0811,Receipt,2026-05-26,1566.91
+Metro Office Mart,RCP-2026-0825,Receipt,2026-06-22,1235.44
+Metro Office Mart,RCP-2026-0840,Receipt,2026-07-16,1684.63
+Metro Office Mart,RCP-2026-0858,Receipt,2026-07-28,1559.61
+Metro Office Mart,RCP-2026-0874,Receipt,2026-08-19,1308.88
+Metro Office Mart,RCP-2026-0893,Receipt,2026-09-11,1582.31
+Metro Office Mart,RCP-2026-0910,Receipt,2026-10-06,1484.91
+Metro Office Mart,RCP-2026-0923,Receipt,2026-11-01,1584.25
+Nova Cloud Services,NCS-2026-0708,Invoice,2026-01-11,18263.51
+Nova Cloud Services,NCS-2026-0720,Invoice,2026-02-11,16452.62
+Nova Cloud Services,NCS-2026-0737,Invoice,2026-03-07,17698.5
+Nova Cloud Services,NCS-2026-0758,Invoice,2026-03-23,17125.84
+Nova Cloud Services,NCS-2026-0776,Invoice,2026-04-16,18190.07
+Nova Cloud Services,NCS-2026-0786,Invoice,2026-05-10,19317.04
+Nova Cloud Services,NCS-2026-0804,Invoice,2026-06-01,19299.24
+Nova Cloud Services,NCS-2026-0825,Invoice,2026-06-14,17228.29
+Nova Cloud Services,NCS-2026-0841,Invoice,2026-07-11,18238.71
+Nova Cloud Services,NCS-2026-0858,Invoice,2026-08-04,18259.46
+Nova Cloud Services,NCS-2026-0873,Invoice,2026-08-26,19717.89
+Nova Cloud Services,NCS-2026-0892,Invoice,2026-09-19,17271.51
+Nova Cloud Services,NCS-2026-0913,Invoice,2026-10-10,18468.7
+Pinnacle Catering Co,PCC-2026-0706,Receipt,2026-01-17,4565.09
+Pinnacle Catering Co,PCC-2026-0721,Receipt,2026-02-04,3933.39
+Pinnacle Catering Co,PCC-2026-0736,Receipt,2026-02-28,4719.57
+Pinnacle Catering Co,PCC-2026-0755,Receipt,2026-03-17,4269.07
+Pinnacle Catering Co,PCC-2026-0770,Receipt,2026-04-19,3997.89
+Pinnacle Catering Co,PCC-2026-0786,Receipt,2026-05-05,3981.76
+Pinnacle Catering Co,PCC-2026-0804,Receipt,2026-05-30,4246.19
+Pinnacle Catering Co,PCC-2026-0823,Receipt,2026-06-21,4811.64
+Pinnacle Catering Co,PCC-2026-0839,Receipt,2026-07-16,4693.24
+Pinnacle Catering Co,PCC-2026-0861,Receipt,2026-07-30,3988.45
+Pinnacle Catering Co,PCC-2026-0878,Receipt,2026-08-30,4046.81
+Pinnacle Catering Co,PCC-2026-0894,Receipt,2026-09-14,4301.24
+Pinnacle Catering Co,PCC-2026-0911,Receipt,2026-10-07,3547.61
+Sterling Print Works,SPW-2026-0702,Invoice,2026-01-10,7001.13
+Sterling Print Works,SPW-2026-0724,Invoice,2026-02-12,6159.66
+Sterling Print Works,SPW-2026-0738,Invoice,2026-02-26,7818.85
+Sterling Print Works,SPW-2026-0755,Invoice,2026-03-25,6199.37
+Sterling Print Works,SPW-2026-0773,Invoice,2026-04-15,7000.96
+Sterling Print Works,SPW-2026-0789,Invoice,2026-05-01,5673.31
+Sterling Print Works,SPW-2026-0811,Invoice,2026-05-23,7220.65
+Sterling Print Works,SPW-2026-0820,Invoice,2026-06-23,7950.46
+Sterling Print Works,SPW-2026-0838,Invoice,2026-07-17,6794.81
+Sterling Print Works,SPW-2026-0857,Invoice,2026-07-29,6223.17
+Sterling Print Works,SPW-2026-0877,Invoice,2026-08-18,7184.57
+Sterling Print Works,SPW-2026-0890,Invoice,2026-09-15,7401.9
+Vertex Logistics India,VTX-2026-0703,Invoice,2026-01-18,24349.62
+Vertex Logistics India,VTX-2026-0724,Invoice,2026-02-05,23359.98
+Vertex Logistics India,VTX-2026-0743,Invoice,2026-02-26,23020.98
+Vertex Logistics India,VTX-2026-0752,Invoice,2026-03-20,21104.78
+Vertex Logistics India,VTX-2026-0769,Invoice,2026-04-20,23892.49
+Vertex Logistics India,VTX-2026-0789,Invoice,2026-05-09,25892.99
+Vertex Logistics India,VTX-2026-0808,Invoice,2026-05-25,23418.54
+Vertex Logistics India,VTX-2026-0827,Invoice,2026-06-15,22899.21
+Vertex Logistics India,VTX-2026-0841,Invoice,2026-07-07,24552.36
+Vertex Logistics India,VTX-2026-0858,Invoice,2026-08-07,26970.8
+Vertex Logistics India,VTX-2026-0877,Invoice,2026-08-27,23407.11
+Vertex Logistics India,VTX-2026-0890,Invoice,2026-09-17,25300.34
+Zenith Hardware Corp,ZHC-2026-0703,Invoice,2026-01-18,34121.31
+Zenith Hardware Corp,ZHC-2026-0726,Invoice,2026-02-01,29825.3
+Zenith Hardware Corp,ZHC-2026-0736,Invoice,2026-02-28,30441.92
+Zenith Hardware Corp,ZHC-2026-0756,Invoice,2026-03-20,36428.01
+Zenith Hardware Corp,ZHC-2026-0770,Invoice,2026-04-09,33686.74
+Zenith Hardware Corp,ZHC-2026-0793,Invoice,2026-05-01,34822.23
+Zenith Hardware Corp,ZHC-2026-0805,Invoice,2026-05-24,31607.1
+Zenith Hardware Corp,ZHC-2026-0827,Invoice,2026-06-21,33438.3
+Zenith Hardware Corp,ZHC-2026-0843,Invoice,2026-07-08,34436.46
+Zenith Hardware Corp,ZHC-2026-0862,Invoice,2026-08-08,31805.3
+Zenith Hardware Corp,ZHC-2026-0875,Invoice,2026-08-24,30464.13
