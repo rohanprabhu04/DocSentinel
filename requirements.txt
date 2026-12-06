@@ -1,0 +1,27 @@
+# DocSentinel (Phase 1) — Approved Option A Pure-pip Dependencies
+# Web UI
+streamlit>=1.38.0
+
+# PDF & Image Processing
+pymupdf>=1.24.0
+opencv-python-headless>=4.10.0
+pillow>=10.4.0
+
+# Pure-Python CPU OCR (rapidocr + onnxruntime supports Python 3.10-3.14 with pure-pip wheels)
+rapidocr>=3.0.0
+onnxruntime>=1.20.0
+
+# ML Classification & Anomaly Detection
+scikit-learn>=1.5.0
+pandas>=2.2.0
+numpy>=1.26.0
+joblib>=1.4.0
+
+# Entity Extraction (NER)
+spacy>=3.7.5
+
+# Synthetic Sample / Dataset Generation & Offline Evaluation
+fpdf2>=2.8.0
+jupyter>=1.1.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
