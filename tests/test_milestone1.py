@@ -196,6 +196,10 @@ class TestDatabaseLayer(unittest.TestCase):
         self.assertIsNotNone(fetched)
         assert fetched is not None
         self.assertEqual(fetched["extracted_fields"]["document_number"], "INV-2026-1042")
+        # Baseline history attached to document should exclude the outlier document itself.
+        self.assertEqual(saved["risk"]["vendor_history"]["past_count"], 12)
+        self.assertEqual(fetched["risk"]["vendor_history"]["past_count"], 12)
+        self.assertLess(fetched["risk"]["vendor_history"]["max_amount"], 48500.0)
 
         listed = list_documents(risk_level="High", review_status="Pending", db_path=self.db_path)
         self.assertEqual(len(listed), 1)

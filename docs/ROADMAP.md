@@ -90,7 +90,7 @@ Stand up the SQLite persistence layer (`4` tables) and generate/curate both the 
 
 ---
 
-## Milestone 2: Document Ingestion, Preprocessing & Pure-Python OCR (Hours 6–10 | Priority: MVP)
+## Milestone 2: Document Ingestion, Preprocessing & Pure-Python OCR (Hours 6–10 | Priority: MVP | Status: Completed)
 
 ### 1. Objective
 Build and independently verify the document ingestion, visual cleanup, and text extraction pipeline for both digital PDFs and scanned/photographed images.
@@ -100,8 +100,8 @@ Build and independently verify the document ingestion, visual cleanup, and text 
 * **F2 / FR-2:** Hybrid text extraction (fast digital PDF text via `PyMuPDF`, `RapidOCR` fallback for scanned PDFs/images), text normalization, and blank/unreadable scan guard (`< 20` characters).
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 2.1 (Dev A):** Create `src/ingestion.py` (validate extension & binary readability, enforce size/page limits, extract digital text if present, render page images for preview & OCR, preprocess scanned images).
-* **Task 2.2 (Dev A):** Create `src/ocr_engine.py` (initialize `RapidOCR` cleanly, run OCR on preprocessed images, combine multi-page text, normalize whitespace, raise structured `UNREADABLE_DOCUMENT` error if extracted text is too short).
+* **Task 2.1 (Dev A) [Done]:** Create `src/ingestion.py` (validate extension & binary readability, enforce size/page limits, extract digital text if present, render page images for preview & OCR, preprocess scanned images).
+* **Task 2.2 (Dev A) [Done]:** Create `src/ocr_engine.py` (initialize `RapidOCR` cleanly, run OCR on preprocessed images, combine multi-page text, normalize whitespace, raise structured `UNREADABLE_DOCUMENT` error if extracted text is too short).
 
 ### 4. Dependencies on Previous Tasks
 * Milestone 0 (`src/config.py`), Milestone 1 (`data/samples/` test files).

@@ -312,6 +312,7 @@ def _fetch_vendor_history_conn(
     conn: sqlite3.Connection,
     vendor_id: int,
     recent_limit: int = 20,
+    exclude_document_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Fetch vendor baseline summary and recent transactions on an open connection."""
     vendor_row = conn.execute(
@@ -321,28 +322,34 @@ def _fetch_vendor_history_conn(
     if vendor_row is None:
         return None
 
+    where_clause = "vendor_id = ?"
+    params: tuple[Any, ...] = (vendor_id,)
+    if exclude_document_id is not None:
+        where_clause += " AND (source_document_id IS NULL OR source_document_id != ?)"
+        params = (vendor_id, exclude_document_id)
+
     agg = conn.execute(
-        """
+        f"""
         SELECT
             COUNT(*) AS transaction_count,
             COALESCE(AVG(total_amount), 0.0) AS avg_amount,
             COALESCE(MIN(total_amount), 0.0) AS min_amount,
             COALESCE(MAX(total_amount), 0.0) AS max_amount
         FROM historical_transactions
-        WHERE vendor_id = ?;
+        WHERE {where_clause};
         """,
-        (vendor_id,),
+        params,
     ).fetchone()
 
     tx_rows = conn.execute(
-        """
+        f"""
         SELECT id, doc_number, doc_type, transaction_date, total_amount, is_seeded
         FROM historical_transactions
-        WHERE vendor_id = ?
+        WHERE {where_clause}
         ORDER BY transaction_date DESC, id DESC
         LIMIT ?;
         """,
-        (vendor_id, recent_limit),
+        (*params, recent_limit),
     ).fetchall()
 
     recent_transactions = [
@@ -547,7 +554,11 @@ def save_document_result(
 
         resolved_history = vendor_history_summary
         if resolved_history is None and vendor_id is not None:
-            history = _fetch_vendor_history_conn(conn, vendor_id=int(vendor_id))
+            history = _fetch_vendor_history_conn(
+                conn,
+                vendor_id=int(vendor_id),
+                exclude_document_id=doc_id,
+            )
             if history is not None:
                 resolved_history = {
                     "past_count": history["summary"]["transaction_count"],
@@ -571,7 +582,9 @@ def list_documents(
 
     if risk_level is not None:
         if risk_level not in RISK_LEVELS:
-            raise DocSentinelError("INTERNAL_ERROR", f"Invalid risk_level filter: {risk_level}", 400)
+            raise ValueError(
+                f"Invalid risk_level filter '{risk_level}'. Expected one of {RISK_LEVELS}."
+            )
         clauses.append("risk_level = ?")
         params.append(risk_level)
 
@@ -642,7 +655,11 @@ def get_document(document_id: str, db_path: Path = DB_PATH) -> dict[str, Any] | 
 
         vendor_history_summary: dict[str, Any] | None = None
         if doc_row["vendor_id"] is not None:
-            history = _fetch_vendor_history_conn(conn, vendor_id=int(doc_row["vendor_id"]))
+            history = _fetch_vendor_history_conn(
+                conn,
+                vendor_id=int(doc_row["vendor_id"]),
+                exclude_document_id=document_id,
+            )
             if history is not None:
                 vendor_history_summary = {
                     "past_count": history["summary"]["transaction_count"],
