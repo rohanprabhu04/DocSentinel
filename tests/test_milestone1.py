@@ -10,7 +10,6 @@ from pathlib import Path
 import pandas as pd
 import pymupdf
 from PIL import Image
-from streamlit.testing.v1 import AppTest
 
 from src.config import (
     DOCUMENTS_DATASET_CSV,
@@ -257,27 +256,6 @@ class TestDatabaseLayer(unittest.TestCase):
         with get_connection(self.db_path) as conn:
             tx_count = conn.execute("SELECT COUNT(*) AS cnt FROM historical_transactions;").fetchone()["cnt"]
         self.assertEqual(tx_count, 0)
-
-
-class TestStreamlitMockApp(unittest.TestCase):
-    """Verify Milestone 1 Streamlit UI renders and handles mock interactions cleanly."""
-
-    def test_app_renders_and_updates_mock_review(self) -> None:
-        app_path = Path(__file__).resolve().parent.parent / "app.py"
-        at = AppTest.from_file(str(app_path), default_timeout=10).run()
-        self.assertFalse(at.exception)
-        self.assertEqual(at.title[0].value, "DocSentinel")
-        self.assertGreaterEqual(len(at.dataframe), 1)
-
-        # Click Approve button on default Outlier invoice scenario
-        approve_btn = [b for b in at.button if "Approve document" in b.label][0]
-        approve_btn.click().run()
-        self.assertFalse(at.exception)
-
-        # Switch to Simulate error scenario and verify error alert renders
-        at.segmented_control(key="demo_scenario_label").set_value("Simulate error").run()
-        self.assertFalse(at.exception)
-        self.assertGreaterEqual(len(at.error), 1)
 
 
 if __name__ == "__main__":

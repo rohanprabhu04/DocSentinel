@@ -263,8 +263,8 @@ def _ingest_pdf(file_bytes: bytes) -> dict[str, Any]:
     }
 
 
-def _ingest_image(file_bytes: bytes) -> dict[str, Any]:
-    """Decode, orient, preview, and preprocess an uploaded PNG/JPG/JPEG image."""
+def _decode_image_to_rgb(file_bytes: bytes) -> Image.Image:
+    """Decode and EXIF-orient a PNG/JPG/JPEG byte stream into an RGB Pillow image."""
     try:
         with Image.open(BytesIO(file_bytes)) as raw_img:
             img = ImageOps.exif_transpose(raw_img)
@@ -272,14 +272,18 @@ def _ingest_image(file_bytes: bytes) -> dict[str, Any]:
             if img.mode in {"RGBA", "LA"} or (img.mode == "P" and "transparency" in img.info):
                 rgba = img.convert("RGBA")
                 background = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
-                rgb_img = Image.alpha_composite(background, rgba).convert("RGB")
-            else:
-                rgb_img = img.convert("RGB")
+                return Image.alpha_composite(background, rgba).convert("RGB")
+            return img.convert("RGB")
     except Exception as exc:
         raise DocSentinelError(
             "UNREADABLE_DOCUMENT",
             "Unable to decode image file. The file may be corrupted or truncated.",
         ) from exc
+
+
+def _ingest_image(file_bytes: bytes) -> dict[str, Any]:
+    """Decode, orient, preview, and preprocess an uploaded PNG/JPG/JPEG image."""
+    rgb_img = _decode_image_to_rgb(file_bytes)
 
     preview_buf = BytesIO()
     rgb_img.save(preview_buf, format="PNG")
@@ -302,6 +306,35 @@ def _ingest_image(file_bytes: bytes) -> dict[str, Any]:
             }
         ],
     }
+
+
+def render_preview_pages(file_bytes: bytes, filename: str) -> list[bytes]:
+    """Render lightweight PNG page previews for UI display without running OCR."""
+    _, ext = _validate_extension_and_size(file_bytes, filename)
+    _validate_magic_header(file_bytes, ext)
+
+    if ext != "pdf":
+        rgb_img = _decode_image_to_rgb(file_bytes)
+        buf = BytesIO()
+        rgb_img.save(buf, format="PNG")
+        return [buf.getvalue()]
+
+    try:
+        doc = pymupdf.open(stream=file_bytes, filetype="pdf")
+    except Exception as exc:
+        raise DocSentinelError(
+            "UNREADABLE_DOCUMENT",
+            "Unable to open PDF file. The file may be corrupted or truncated.",
+        ) from exc
+
+    with doc:
+        if doc.needs_pass or len(doc) == 0:
+            return []
+        previews: list[bytes] = []
+        for idx in range(min(len(doc), MAX_PDF_PAGES)):
+            pix = _render_bounded_pixmap(doc.load_page(idx), PREVIEW_DPI, MAX_PREVIEW_IMAGE_DIM)
+            previews.append(pix.tobytes("png"))
+        return previews
 
 
 def validate_and_ingest(file_bytes: bytes, filename: str) -> dict[str, Any]:

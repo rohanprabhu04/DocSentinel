@@ -190,7 +190,7 @@ Train the Isolation Forest anomaly model, combine it with deterministic duplicat
 
 ---
 
-## Milestone 5: Live Web UI Integration & MVP Acceptance Verification (Hours 22–32 | Priority: MVP Freeze)
+## Milestone 5: Live Web UI Integration & MVP Acceptance Verification (Hours 22–32 | Priority: MVP Freeze | Status: Completed)
 
 ### 1. Objective
 Connect the Streamlit frontend (`app.py`) to the live backend pipeline and SQLite database, and verify every MVP acceptance criterion in the browser.
@@ -200,9 +200,9 @@ Connect the Streamlit frontend (`app.py`) to the live backend pipeline and SQLit
 * Friendly UI error handling for all `400`/`422`/`500` backend error payloads.
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 5.1 (Dev B + Dev A):** Update `app.py` to replace mock data with cached resource loaders (`@st.cache_resource` for pipeline/models/OCR) calling `src/pipeline.analyze_document()` and `src/database` functions.
-* **Task 5.2 (Dev B):** Wire document page preview images, structured error alert banners, and `Approve` / `Flag` buttons updating `review_status` in SQLite.
-* **Task 5.3 (Joint):** Run full manual browser walkthrough of `AC-1` through `AC-7` on all 6 `data/samples/` files and invalid files, measuring processing time (`<= 15s` CPU target).
+* **Task 5.1 (Dev B + Dev A) [Done]:** Update `app.py` to replace mock data with cached resource loaders (`@st.cache_resource` for pipeline/models/OCR) calling `src/pipeline.analyze_document()` and `src/database` functions.
+* **Task 5.2 (Dev B) [Done]:** Wire document page preview images, structured error alert banners, and `Approve` / `Flag` buttons updating `review_status` in SQLite.
+* **Task 5.3 (Joint) [Done]:** Run full manual browser walkthrough of `AC-1` through `AC-7` on all 6 `data/samples/` files and invalid files, measuring processing time (`<= 15s` CPU target).
 
 ### 4. Dependencies on Previous Tasks
 * Milestone 1 Task 1.3 (mock UI in `app.py`) and Milestone 4 (`src/pipeline.py`).

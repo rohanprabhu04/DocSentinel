@@ -1,47 +1,47 @@
-"""DocSentinel Phase 1 Streamlit Presentation Layer (Milestone 1 Mock Skeleton).
+"""DocSentinel Phase 1 Streamlit Presentation Layer.
 
-Pure UI layer wired to src/mock_data.py for parallel Milestone 1 prototyping.
-Contains no OCR logic, ML inference, regex parsing, or raw SQL queries.
+Connects the interactive review dashboard to `src/pipeline.py`, `src/database.py`,
+and `src/ingestion.render_preview_pages()`. Contains no OCR logic, ML inference,
+regex parsing, or raw SQL queries.
 """
 
 from __future__ import annotations
 
-from copy import deepcopy
+import time
 from typing import Any
 
 import pandas as pd
 import streamlit as st
 
-from src.config import ALLOWED_EXTENSIONS, MAX_FILE_SIZE_BYTES, MAX_PDF_PAGES
-from src.mock_data import (
-    get_mock_analyze_result,
-    get_mock_documents_list,
-    get_mock_error,
-    get_mock_health_check,
-    get_mock_vendor_history,
+from src.config import (
+    ALLOWED_EXTENSIONS,
+    MAX_FILE_SIZE_BYTES,
+    MAX_PDF_PAGES,
+    DocSentinelError,
 )
+from src.database import (
+    ensure_database_ready,
+    get_document,
+    list_documents,
+    update_review_status,
+)
+from src.ingestion import render_preview_pages
+from src.pipeline import analyze_document, health_check
 
-SCENARIO_OPTIONS: dict[str, str] = {
-    "Outlier invoice": "outlier_invoice",
-    "Normal invoice": "normal_invoice",
-    "Duplicate invoice": "duplicate_invoice",
-    "Simulate error": "error",
-}
 
-ERROR_CODES: list[str] = [
-    "INVALID_FILE_TYPE",
-    "FILE_TOO_LARGE",
-    "PAGE_LIMIT_EXCEEDED",
-    "UNREADABLE_DOCUMENT",
-]
+@st.cache_resource
+def _warmup_backend_resources() -> dict[str, Any]:
+    """Initialize SQLite schema, ML models, and RapidOCR once per process."""
+    return health_check()["data"]
 
 
 def _init_session_state() -> None:
-    """Initialize per-session mock state once."""
-    if "mock_queue" not in st.session_state:
-        st.session_state["mock_queue"] = get_mock_documents_list()["data"]["documents"]
-    if "mock_reviews" not in st.session_state:
-        st.session_state["mock_reviews"] = {}
+    """Initialize per-session UI state keys once."""
+    st.session_state.setdefault("last_upload_token", None)
+    st.session_state.setdefault("active_document_id", None)
+    st.session_state.setdefault("active_error", None)
+    st.session_state.setdefault("active_previews", [])
+    st.session_state.setdefault("last_elapsed_seconds", None)
 
 
 def _format_currency(amount: float | None, currency: str) -> str:
@@ -50,38 +50,13 @@ def _format_currency(amount: float | None, currency: str) -> str:
     return f"{currency} {amount:,.2f}"
 
 
-def _update_mock_review(doc_data: dict[str, Any], new_status: str) -> None:
-    """Record a simulated Approve/Flag click in session state for Milestone 1."""
-    doc_id = doc_data["document_id"]
-    st.session_state["mock_reviews"][doc_id] = new_status
-
-    queue: list[dict[str, Any]] = deepcopy(st.session_state["mock_queue"])
-    matched = False
-    for row in queue:
-        if row["document_id"] == doc_id:
-            row["review_status"] = new_status
-            matched = True
-            break
-
-    if not matched:
-        fields = doc_data["extracted_fields"]
-        queue.insert(
-            0,
-            {
-                "document_id": doc_id,
-                "filename": doc_data["filename"],
-                "predicted_class": doc_data["classification"]["predicted_class"],
-                "confidence": doc_data["classification"]["confidence"],
-                "extracted_vendor_name": fields.get("vendor_name"),
-                "extracted_doc_number": fields.get("document_number"),
-                "extracted_total_amount": fields.get("total_amount"),
-                "risk_score": doc_data["risk"]["score"],
-                "risk_level": doc_data["risk"]["level"],
-                "review_status": new_status,
-                "created_at": doc_data["created_at"],
-            },
-        )
-    st.session_state["mock_queue"] = queue
+def _handle_review_action(doc_id: str, new_status: str) -> None:
+    """Persist an Approve or Flag audit decision in SQLite."""
+    try:
+        update_review_status(doc_id, new_status)
+        st.session_state["active_error"] = None
+    except DocSentinelError as exc:
+        st.session_state["active_error"] = exc.to_dict()["error"]
 
 
 st.set_page_config(
@@ -91,43 +66,56 @@ st.set_page_config(
 )
 
 _init_session_state()
-health = get_mock_health_check()["data"]
+health = _warmup_backend_resources()
+if not (
+    health.get("database_ready")
+    and health.get("classifier_loaded")
+    and health.get("anomaly_model_loaded")
+    and health.get("ocr_ready")
+):
+    _warmup_backend_resources.clear()
+    health = _warmup_backend_resources()
 
-# Sidebar: Demo mode selector + system readiness summary
-with st.sidebar:
-    st.header("Workspace controls", anchor=False)
-    st.caption("Milestone 1 UI skeleton backed by mock API payloads.")
-
-    selected_label = st.segmented_control(
-        "Demo payload scenario",
-        options=list(SCENARIO_OPTIONS.keys()),
-        default="Outlier invoice",
-        key="demo_scenario_label",
+db_error_message: str | None = None
+try:
+    # Ensure database remains initialized even if deleted after initial warmup.
+    ensure_database_ready()
+except Exception:
+    db_error_message = (
+        "Unable to initialize the local SQLite database. Please check file permissions."
     )
-    if selected_label is None:
-        selected_label = "Outlier invoice"
 
-    selected_error_code = "INVALID_FILE_TYPE"
-    if SCENARIO_OPTIONS[selected_label] == "error":
-        selected_error_code = st.selectbox(
-            "Simulated error code",
-            options=ERROR_CODES,
-            key="simulated_error_code",
-        )
-
-    st.divider()
-    st.subheader("System readiness (mock)", anchor=False)
+# Sidebar: Live system readiness + MVP workflow guide
+with st.sidebar:
+    st.header("System readiness", anchor=False)
+    st.caption("Live local CPU pipeline status (SQLite, ML models, RapidOCR).")
     st.table(
         {
-            ":material/database: SQLite database": "Ready" if health["database_ready"] else "Offline",
-            ":material/category: 4-class classifier": "Loaded" if health["classifier_loaded"] else "Missing",
-            ":material/analytics: Isolation Forest": "Loaded" if health["anomaly_model_loaded"] else "Missing",
-            ":material/document_scanner: OCR engine": "Ready" if health["ocr_ready"] else "Offline",
-            ":material/store: Seeded vendors": str(health["seeded_vendors_count"]),
+            ":material/database: SQLite database": (
+                "Ready" if health.get("database_ready") else "Offline"
+            ),
+            ":material/category: 4-class classifier": (
+                "Loaded" if health.get("classifier_loaded") else "Missing"
+            ),
+            ":material/analytics: Isolation Forest": (
+                "Loaded" if health.get("anomaly_model_loaded") else "Missing"
+            ),
+            ":material/document_scanner: OCR engine": (
+                "Ready" if health.get("ocr_ready") else "Offline"
+            ),
+            ":material/store: Seeded vendors": str(health.get("seeded_vendors_count", 0)),
         },
         border="horizontal",
         width="stretch",
-        alt="Mock system readiness status summary",
+        alt="Live system readiness status for database, models, and OCR",
+    )
+
+    st.divider()
+    st.subheader("Review workflow", anchor=False)
+    st.caption(
+        "1. Upload one PDF (up to 5 pages) or image (PNG/JPG/JPEG, max 10 MB).\n"
+        "2. Inspect predicted class, extracted fields, and risk explanation flags.\n"
+        "3. Click Approve or Flag to persist the audit decision in SQLite."
     )
 
 # Main Header
@@ -136,7 +124,7 @@ st.caption(
     "Automated enterprise document classification, financial extraction, and explainable risk review."
 )
 
-# Upload Panel
+# Upload Panel (rendered before heavy analysis so UI chrome paints immediately)
 with st.container(border=True):
     st.subheader("Document upload", anchor=False)
     uploaded_file = st.file_uploader(
@@ -152,31 +140,77 @@ with st.container(border=True):
         f"Supported formats: PDF (up to {MAX_PDF_PAGES} pages), PNG, JPG, JPEG — up to 10 MB."
     )
 
-# Handle simulated error or zero-byte upload
-if SCENARIO_OPTIONS[selected_label] == "error":
-    err_payload = get_mock_error(selected_error_code)["error"]
+# Process new upload once per distinct file selection (prevents re-analysis on button reruns)
+if uploaded_file is not None:
+    upload_token = (
+        getattr(uploaded_file, "file_id", None)
+        or f"{uploaded_file.name}:{uploaded_file.size}"
+    )
+    if upload_token != st.session_state["last_upload_token"]:
+        st.session_state["last_upload_token"] = upload_token
+        file_bytes = uploaded_file.getvalue()
+        with st.spinner(
+            "Running OCR/text extraction, ML classification, and risk scoring..."
+        ):
+            t0 = time.perf_counter()
+            result = analyze_document(file_bytes, uploaded_file.name)
+            elapsed = time.perf_counter() - t0
+
+        st.session_state["last_elapsed_seconds"] = elapsed
+        if result["status"] == "success":
+            st.session_state["active_document_id"] = result["data"]["document_id"]
+            st.session_state["active_error"] = None
+            try:
+                st.session_state["active_previews"] = render_preview_pages(
+                    file_bytes, uploaded_file.name
+                )
+            except DocSentinelError:
+                st.session_state["active_previews"] = []
+        else:
+            st.session_state["active_error"] = result["error"]
+            st.session_state["active_document_id"] = None
+            st.session_state["active_previews"] = []
+else:
+    if st.session_state["last_upload_token"] is not None:
+        st.session_state["active_error"] = None
+    st.session_state["last_upload_token"] = None
+
+# Display validation / pipeline errors cleanly
+active_error = st.session_state.get("active_error")
+active_doc_id = st.session_state.get("active_document_id")
+active_doc: dict[str, Any] | None = None
+if active_doc_id and db_error_message is None:
+    try:
+        active_doc = get_document(active_doc_id)
+    except Exception:
+        db_error_message = "Unable to load the active document record from SQLite."
+
+if db_error_message is not None:
     st.error(
-        f"{err_payload['message']} (HTTP {err_payload['http_status']})",
-        title=f"Validation error: {err_payload['code']}",
+        db_error_message,
+        title="Database error",
         icon=":material/error:",
     )
-elif uploaded_file is not None and uploaded_file.size == 0:
-    err_payload = get_mock_error("FILE_TOO_LARGE")["error"]
+elif active_error is not None:
     st.error(
-        "Uploaded file is 0 bytes. Please select a non-empty PDF or image.",
-        title=f"Validation error: {err_payload['code']}",
+        f"{active_error['message']} (HTTP {active_error['http_status']})",
+        title=f"Validation error: {active_error['code']}",
         icon=":material/error:",
+    )
+elif active_doc is None:
+    st.info(
+        "Upload a PDF, PNG, JPG, or JPEG document above to run live classification, "
+        "financial entity extraction, and ML anomaly detection.",
+        title="Ready to analyze",
+        icon=":material/upload_file:",
     )
 else:
-    scenario_key = SCENARIO_OPTIONS[selected_label]
-    analysis = deepcopy(get_mock_analyze_result(scenario_key)["data"])
-    doc_id = analysis["document_id"]
-    current_review_status = st.session_state["mock_reviews"].get(
-        doc_id, analysis["review_status"]
-    )
-    classification = analysis["classification"]
-    fields = analysis["extracted_fields"]
-    risk = analysis["risk"]
+    doc_id = active_doc["document_id"]
+    classification = active_doc["classification"]
+    fields = active_doc["extracted_fields"]
+    risk = active_doc["risk"]
+    current_review_status = active_doc["review_status"]
+    elapsed_sec = st.session_state.get("last_elapsed_seconds")
 
     # Two-Column Inspection View
     left_col, right_col = st.columns([1.0, 1.25], gap="medium")
@@ -184,35 +218,36 @@ else:
     with left_col:
         with st.container(border=True):
             st.subheader("Document preview", anchor=False)
-            display_filename = uploaded_file.name if uploaded_file is not None else analysis["filename"]
+            timing_note = f" | Processed in {elapsed_sec:.2f}s" if elapsed_sec is not None else ""
             st.caption(
-                f"File: {display_filename} | Type: {analysis['file_type'].upper()} | "
-                f"Pages: {analysis['page_count']} | Source: {analysis['extraction_source']}"
+                f"File: {active_doc['filename']} | Type: {active_doc['file_type'].upper()} | "
+                f"Pages: {active_doc['page_count']} | "
+                f"Source: {active_doc['extraction_source']}{timing_note}"
             )
 
-            if uploaded_file is not None:
-                ext = uploaded_file.name.rsplit(".", 1)[-1].lower() if "." in uploaded_file.name else ""
-                if ext in {"png", "jpg", "jpeg"}:
+            previews: list[bytes] = st.session_state.get("active_previews") or []
+            if previews:
+                total_pages = len(previews)
+                for idx, page_png in enumerate(previews, start=1):
+                    caption = f"Page {idx} of {total_pages}" if total_pages > 1 else None
                     st.image(
-                        uploaded_file.getvalue(),
+                        page_png,
+                        caption=caption,
                         width="stretch",
-                        alt=f"Uploaded document image preview for {uploaded_file.name}",
-                    )
-                else:
-                    st.info(
-                        "PDF page rendering connects to the live PyMuPDF pipeline in Milestone 5. "
-                        "Showing mock extracted text below.",
-                        title="Milestone 1 mock preview",
-                        icon=":material/picture_as_pdf:",
+                        alt=(
+                            f"Rendered preview for page {idx} of {total_pages} "
+                            f"in {active_doc['filename']}"
+                        ),
                     )
             else:
                 st.info(
-                    "Showing mock preview payload. Upload an image or choose another scenario in the sidebar.",
+                    "Preview image is available during the active upload session; "
+                    "extracted text is preserved below.",
                     icon=":material/visibility:",
                 )
 
             st.markdown("**Extracted text preview**")
-            st.code(analysis["raw_text"], language="text")
+            st.code(active_doc["raw_text"] or "No text available.", language="text")
 
     with right_col:
         # Classification & Confidence
@@ -293,19 +328,34 @@ else:
                 for flag in flags:
                     sev = flag["severity"]
                     if sev == "High":
-                        st.error(flag["message"], title=flag["flag_code"], icon=":material/gpp_bad:")
+                        st.error(
+                            flag["message"],
+                            title=flag["flag_code"],
+                            icon=":material/gpp_bad:",
+                        )
                     elif sev == "Medium":
-                        st.warning(flag["message"], title=flag["flag_code"], icon=":material/warning:")
+                        st.warning(
+                            flag["message"],
+                            title=flag["flag_code"],
+                            icon=":material/warning:",
+                        )
                     else:
-                        st.info(flag["message"], title=flag["flag_code"], icon=":material/info:")
+                        st.info(
+                            flag["message"],
+                            title=flag["flag_code"],
+                            icon=":material/info:",
+                        )
 
-            vendor_hist = risk.get("vendor_history") or get_mock_vendor_history()["data"]["summary"]
-            past_count = vendor_hist.get("past_count", vendor_hist.get("transaction_count", 0))
-            st.caption(
-                f"Vendor baseline — Past transactions: {past_count} | "
-                f"Avg: {_format_currency(vendor_hist.get('avg_amount'), currency)} | "
-                f"Max: {_format_currency(vendor_hist.get('max_amount'), currency)}"
-            )
+            vendor_hist = risk.get("vendor_history")
+            if vendor_hist is not None:
+                past_count = vendor_hist.get("past_count", 0)
+                st.caption(
+                    f"Vendor baseline — Past transactions: {past_count} | "
+                    f"Avg: {_format_currency(vendor_hist.get('avg_amount'), currency)} | "
+                    f"Max: {_format_currency(vendor_hist.get('max_amount'), currency)}"
+                )
+            else:
+                st.caption("Vendor baseline — Not applicable for this document.")
 
             st.divider()
             with st.container(horizontal=True, vertical_alignment="center"):
@@ -315,7 +365,7 @@ else:
                     icon=":material/check_circle:",
                     key=f"approve_{doc_id}",
                 ):
-                    _update_mock_review(analysis, "Approved")
+                    _handle_review_action(doc_id, "Approved")
                     st.rerun()
 
                 if st.button(
@@ -324,31 +374,52 @@ else:
                     icon=":material/flag:",
                     key=f"flag_{doc_id}",
                 ):
-                    _update_mock_review(analysis, "Flagged")
+                    _handle_review_action(doc_id, "Flagged")
                     st.rerun()
 
                 st.caption(f"Current audit status: {current_review_status}")
 
-# Review Queue Table
+# Persistent SQLite Review Queue Table
 with st.container(border=True):
     st.subheader("Processed documents review queue", anchor=False)
-    queue_df = pd.DataFrame(st.session_state["mock_queue"])
-    st.dataframe(
-        queue_df,
-        hide_index=True,
-        width="stretch",
-        alt="Review queue of processed documents with classification, amount, risk score, and review status",
-        column_config={
-            "document_id": None,
-            "filename": st.column_config.TextColumn("Filename"),
-            "predicted_class": st.column_config.TextColumn("Class"),
-            "confidence": st.column_config.NumberColumn("Confidence", format="%.2f"),
-            "extracted_vendor_name": st.column_config.TextColumn("Vendor"),
-            "extracted_doc_number": st.column_config.TextColumn("Document ID"),
-            "extracted_total_amount": st.column_config.NumberColumn("Total Amount", format="%.2f"),
-            "risk_score": st.column_config.ProgressColumn("Risk Score", min_value=0, max_value=100),
-            "risk_level": st.column_config.TextColumn("Risk Level"),
-            "review_status": st.column_config.TextColumn("Review Status"),
-            "created_at": st.column_config.TextColumn("Processed At"),
-        },
-    )
+    queue_rows: list[dict[str, Any]] = []
+    queue_error: str | None = None
+    try:
+        queue_rows = list_documents(limit=50)
+    except Exception:
+        queue_error = "Unable to read the review queue from SQLite."
+
+    if queue_error is not None:
+        st.error(queue_error, title="Database error", icon=":material/error:")
+    elif not queue_rows:
+        st.info(
+            "No documents have been processed yet. Upload a document above to populate the queue.",
+            title="Empty review queue",
+            icon=":material/inbox:",
+        )
+    else:
+        queue_df = pd.DataFrame(queue_rows)
+        st.dataframe(
+            queue_df,
+            key="review_queue_table",
+            hide_index=True,
+            width="stretch",
+            alt="Review queue of processed documents persisted in SQLite",
+            column_config={
+                "document_id": None,
+                "filename": st.column_config.TextColumn("Filename"),
+                "predicted_class": st.column_config.TextColumn("Class"),
+                "confidence": st.column_config.NumberColumn("Confidence", format="%.2f"),
+                "extracted_vendor_name": st.column_config.TextColumn("Vendor"),
+                "extracted_doc_number": st.column_config.TextColumn("Document ID"),
+                "extracted_total_amount": st.column_config.NumberColumn(
+                    "Total Amount", format="%.2f"
+                ),
+                "risk_score": st.column_config.ProgressColumn(
+                    "Risk Score", min_value=0, max_value=100
+                ),
+                "risk_level": st.column_config.TextColumn("Risk Level"),
+                "review_status": st.column_config.TextColumn("Review Status"),
+                "created_at": st.column_config.TextColumn("Processed At"),
+            },
+        )
