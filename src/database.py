@@ -8,6 +8,7 @@ detection queries, and document review CRUD operations.
 from __future__ import annotations
 
 import csv
+import math
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -385,6 +386,61 @@ def get_vendor_history(
     """Retrieve historical summary metrics and recent transactions for one vendor."""
     with get_connection(db_path) as conn:
         return _fetch_vendor_history_conn(conn, vendor_id=vendor_id, recent_limit=recent_limit)
+
+
+def get_vendor_baseline_stats(
+    vendor_id: int,
+    db_path: Path = DB_PATH,
+) -> dict[str, Any] | None:
+    """Return full-history baseline statistics (count, avg, std, min, max) for a vendor."""
+    with get_connection(db_path) as conn:
+        vendor_row = conn.execute(
+            "SELECT id, name FROM vendors WHERE id = ?;",
+            (vendor_id,),
+        ).fetchone()
+        if vendor_row is None:
+            return None
+
+        rows = conn.execute(
+            """
+            SELECT h.total_amount
+            FROM historical_transactions h
+            LEFT JOIN documents d ON h.source_document_id = d.id
+            WHERE h.vendor_id = ?
+              AND (d.review_status IS NULL OR d.review_status != 'Flagged');
+            """,
+            (vendor_id,),
+        ).fetchall()
+
+    amounts = [float(r["total_amount"]) for r in rows]
+    count = len(amounts)
+    if count == 0:
+        return {
+            "vendor_id": int(vendor_row["id"]),
+            "vendor_name": vendor_row["name"],
+            "past_count": 0,
+            "avg_amount": 0.0,
+            "std_amount": 0.0,
+            "min_amount": 0.0,
+            "max_amount": 0.0,
+        }
+
+    avg_amount = sum(amounts) / count
+    if count > 1:
+        variance = sum((val - avg_amount) ** 2 for val in amounts) / (count - 1)
+        std_amount = math.sqrt(variance)
+    else:
+        std_amount = 0.0
+
+    return {
+        "vendor_id": int(vendor_row["id"]),
+        "vendor_name": vendor_row["name"],
+        "past_count": count,
+        "avg_amount": round(avg_amount, 2),
+        "std_amount": round(std_amount, 2),
+        "min_amount": round(min(amounts), 2),
+        "max_amount": round(max(amounts), 2),
+    }
 
 
 def _format_document_record(

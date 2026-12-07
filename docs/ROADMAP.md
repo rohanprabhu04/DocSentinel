@@ -155,7 +155,7 @@ Train and package the 4-class ML document classifier, build the financial field 
 
 ---
 
-## Milestone 4: ML Risk Engine & End-to-End Pipeline Orchestrator (Hours 16–22 | Priority: MVP)
+## Milestone 4: ML Risk Engine & End-to-End Pipeline Orchestrator (Hours 16–22 | Priority: MVP | Status: Completed)
 
 ### 1. Objective
 Train the Isolation Forest anomaly model, combine it with deterministic duplicate detection and explainable risk flags, and wire the complete `src/pipeline.py` orchestrator matching `docs/API.md`.
@@ -165,10 +165,10 @@ Train the Isolation Forest anomaly model, combine it with deterministic duplicat
 * Service API orchestrator (`analyze_document`, `health_check`) persisting documents, flags, and new transactions into SQLite.
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 4.1 (Dev A):** Complete anomaly training in `scripts/train_models.py` (compute features from `seeded_vendor_history.csv`: transaction amount, ratio to vendor mean, z-score/deviation; fit scaler + `IsolationForest`; save `models/anomaly_model.joblib`).
-* **Task 4.2 (Dev A):** Create `src/risk_engine.py` (combine duplicate checks from `src/database.py`, missing-field checks, new-vendor cold-start handling, and `IsolationForest` scoring -> `0–100` score + band + `flags` list).
-* **Task 4.3 (Dev A):** Create `src/pipeline.py` implementing `analyze_document(file_bytes, filename)` and `health_check()`, matching the exact response and error contracts in `docs/API.md`.
-* **Task 4.4 (Dev A):** Extend `notebooks/model_evaluation.ipynb` with a short validation section testing Isolation Forest separation on normal vs. synthetic outlier transactions.
+* **Task 4.1 (Dev A) [Done]:** Complete anomaly training in `scripts/train_models.py` (compute features from `seeded_vendor_history.csv`: transaction amount, ratio to vendor mean, z-score/deviation; fit scaler + `IsolationForest`; save `models/anomaly_model.joblib`).
+* **Task 4.2 (Dev A) [Done]:** Create `src/risk_engine.py` (combine duplicate checks from `src/database.py`, missing-field checks, new-vendor cold-start handling, and `IsolationForest` scoring -> `0–100` score + band + `flags` list).
+* **Task 4.3 (Dev A) [Done]:** Create `src/pipeline.py` implementing `analyze_document(file_bytes, filename)` and `health_check()`, matching the exact response and error contracts in `docs/API.md`.
+* **Task 4.4 (Dev A) [Done]:** Extend `notebooks/model_evaluation.ipynb` with a short validation section testing Isolation Forest separation on normal vs. synthetic outlier transactions.
 
 ### 4. Dependencies on Previous Tasks
 * Milestone 1 (`src/database.py`, `seeded_vendor_history.csv`), Milestone 2 (`ingestion.py`, `ocr_engine.py`), Milestone 3 (`classifier.py`, `extractor.py`).
