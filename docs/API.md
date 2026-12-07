@@ -203,7 +203,7 @@ Updates a processed document's human audit decision (`Approved` or `Flagged`).
 Retrieves historical transaction baselines and past records for a matched vendor so the UI can explain why a new invoice was flagged.
 
 * **Method & Path:** `GET /api/v1/vendors/{vendor_id}/history`
-* **Phase 1 Mapping:** `src.database.get_vendor_history(vendor_id: int) -> dict | None`
+* **Phase 1 Mapping:** `src.database.get_vendor_history(vendor_id: int, recent_limit: int = 20, exclude_document_id: str | None = None, exclude_flagged: bool = False) -> dict | None`
 
 ### Path Parameters
 | Parameter | Type | Required | Description |

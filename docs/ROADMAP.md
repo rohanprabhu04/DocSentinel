@@ -224,7 +224,7 @@ Connect the Streamlit frontend (`app.py`) to the live backend pipeline and SQLit
 
 ---
 
-## Milestone 6: Should-Have Enhancements & Demo Polish (Hours 32–42 | Priority: Should Have | Parallel Track)
+## Milestone 6: Should-Have Enhancements & Demo Polish (Hours 32–42 | Priority: Should Have | Parallel Track | Status: Completed)
 
 ### 1. Objective
 Make the live college demo smooth, visually convincing, and resilient by adding built-in sample selection, vendor baseline comparison context, and review queue filtering.
@@ -235,9 +235,9 @@ Make the live college demo smooth, visually convincing, and resilient by adding 
 * **F10:** Built-in sample document selector in the UI so evaluators can either upload their own file or load a curated demo case in 1 click.
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 6.1 (Dev B):** Add sidebar/panel quick-load buttons for `data/samples/` demo files (`F10`).
-* **Task 6.2 (Dev B):** Add Vendor History Context card/chart using `database.get_vendor_history(vendor_id)` (`F9`).
-* **Task 6.3 (Dev B):** Add filter controls (`risk_level`, `review_status`) and detail-drawer inspection to the processed documents table (`F8`).
+* **Task 6.1 (Dev B) [Done]:** Add sidebar/panel quick-load buttons for `data/samples/` demo files (`F10`).
+* **Task 6.2 (Dev B) [Done]:** Add Vendor History Context card/chart using `database.get_vendor_history(vendor_id)` (`F9`).
+* **Task 6.3 (Dev B) [Done]:** Add filter controls (`risk_level`, `review_status`) and detail-drawer inspection to the processed documents table (`F8`).
 
 ### 4. Dependencies on Previous Tasks
 * Milestone 5 (MVP frozen and passing).

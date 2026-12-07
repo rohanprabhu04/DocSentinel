@@ -314,6 +314,7 @@ def _fetch_vendor_history_conn(
     vendor_id: int,
     recent_limit: int = 20,
     exclude_document_id: str | None = None,
+    exclude_flagged: bool = False,
 ) -> dict[str, Any] | None:
     """Fetch vendor baseline summary and recent transactions on an open connection."""
     vendor_row = conn.execute(
@@ -323,31 +324,42 @@ def _fetch_vendor_history_conn(
     if vendor_row is None:
         return None
 
-    where_clause = "vendor_id = ?"
-    params: tuple[Any, ...] = (vendor_id,)
+    conditions = ["h.vendor_id = ?"]
+    params: list[Any] = [vendor_id]
     if exclude_document_id is not None:
-        where_clause += " AND (source_document_id IS NULL OR source_document_id != ?)"
-        params = (vendor_id, exclude_document_id)
+        conditions.append("(h.source_document_id IS NULL OR h.source_document_id != ?)")
+        params.append(exclude_document_id)
+    if exclude_flagged:
+        conditions.append("(d.review_status IS NULL OR d.review_status != 'Flagged')")
+
+    where_clause = " AND ".join(conditions)
+    join_sql = (
+        "LEFT JOIN documents d ON h.source_document_id = d.id"
+        if exclude_flagged
+        else ""
+    )
 
     agg = conn.execute(
         f"""
         SELECT
             COUNT(*) AS transaction_count,
-            COALESCE(AVG(total_amount), 0.0) AS avg_amount,
-            COALESCE(MIN(total_amount), 0.0) AS min_amount,
-            COALESCE(MAX(total_amount), 0.0) AS max_amount
-        FROM historical_transactions
+            COALESCE(AVG(h.total_amount), 0.0) AS avg_amount,
+            COALESCE(MIN(h.total_amount), 0.0) AS min_amount,
+            COALESCE(MAX(h.total_amount), 0.0) AS max_amount
+        FROM historical_transactions h
+        {join_sql}
         WHERE {where_clause};
         """,
-        params,
+        tuple(params),
     ).fetchone()
 
     tx_rows = conn.execute(
         f"""
-        SELECT id, doc_number, doc_type, transaction_date, total_amount, is_seeded
-        FROM historical_transactions
+        SELECT h.id, h.doc_number, h.doc_type, h.transaction_date, h.total_amount, h.is_seeded
+        FROM historical_transactions h
+        {join_sql}
         WHERE {where_clause}
-        ORDER BY transaction_date DESC, id DESC
+        ORDER BY h.transaction_date DESC, h.id DESC
         LIMIT ?;
         """,
         (*params, recent_limit),
@@ -382,10 +394,18 @@ def get_vendor_history(
     vendor_id: int,
     db_path: Path = DB_PATH,
     recent_limit: int = 20,
+    exclude_document_id: str | None = None,
+    exclude_flagged: bool = False,
 ) -> dict[str, Any] | None:
     """Retrieve historical summary metrics and recent transactions for one vendor."""
     with get_connection(db_path) as conn:
-        return _fetch_vendor_history_conn(conn, vendor_id=vendor_id, recent_limit=recent_limit)
+        return _fetch_vendor_history_conn(
+            conn,
+            vendor_id=vendor_id,
+            recent_limit=recent_limit,
+            exclude_document_id=exclude_document_id,
+            exclude_flagged=exclude_flagged,
+        )
 
 
 def get_vendor_baseline_stats(
@@ -614,6 +634,7 @@ def save_document_result(
                 conn,
                 vendor_id=int(vendor_id),
                 exclude_document_id=doc_id,
+                exclude_flagged=True,
             )
             if history is not None:
                 resolved_history = {
@@ -715,6 +736,7 @@ def get_document(document_id: str, db_path: Path = DB_PATH) -> dict[str, Any] | 
                 conn,
                 vendor_id=int(doc_row["vendor_id"]),
                 exclude_document_id=document_id,
+                exclude_flagged=True,
             )
             if history is not None:
                 vendor_history_summary = {

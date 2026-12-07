@@ -32,6 +32,46 @@ MIN_OCR_TEXT_CHARS: int = 20
 DEFAULT_LIST_LIMIT: int = 50
 MAX_LIST_LIMIT: int = 200
 
+# Built-in Demo Sample Catalog (F10)
+DEMO_SAMPLES: tuple[dict[str, str], ...] = (
+    {
+        "filename": "sample_01_normal_invoice.pdf",
+        "label": "Normal invoice (PDF)",
+        "description": "Apex Supplies INV-2026-1041 (INR 11,800) within historical baseline — Low risk.",
+        "icon": ":material/description:",
+    },
+    {
+        "filename": "sample_02_duplicate_invoice.png",
+        "label": "Duplicate invoice (PNG)",
+        "description": "Scanned image matching seeded Apex Supplies INV-2026-0988 — High risk duplicate.",
+        "icon": ":material/content_copy:",
+    },
+    {
+        "filename": "sample_03_outlier_invoice.pdf",
+        "label": "Outlier invoice (PDF)",
+        "description": "Apex Supplies INV-2026-1042 (INR 48,500, ~4.1x avg) — High risk IF outlier.",
+        "icon": ":material/trending_up:",
+    },
+    {
+        "filename": "sample_04_receipt.png",
+        "label": "Payment receipt (PNG)",
+        "description": "Scanned receipt from Metro Office Mart (INR 1,450) — OCR + Receipt class.",
+        "icon": ":material/receipt_long:",
+    },
+    {
+        "filename": "sample_05_contract.pdf",
+        "label": "Legal contract (PDF)",
+        "description": "2-page vendor service agreement — non-financial Contract classification.",
+        "icon": ":material/gavel:",
+    },
+    {
+        "filename": "sample_06_bank_statement.pdf",
+        "label": "Bank statement (PDF)",
+        "description": "Monthly corporate account ledger — Bank Statement classification.",
+        "icon": ":material/account_balance:",
+    },
+)
+
 # Canonical Labels & Thresholds (Exact casing required per docs/ARCHITECTURE.md)
 DOCUMENT_CLASSES: tuple[str, ...] = (
     "Invoice",
