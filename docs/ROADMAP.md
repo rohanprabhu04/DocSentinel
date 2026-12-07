@@ -120,7 +120,7 @@ Build and independently verify the document ingestion, visual cleanup, and text 
 
 ---
 
-## Milestone 3: 4-Class ML Classifier, Entity Extractor & Evaluation Notebook (Hours 10–16 | Priority: MVP)
+## Milestone 3: 4-Class ML Classifier, Entity Extractor & Evaluation Notebook (Hours 10–16 | Priority: MVP | Status: Completed)
 
 ### 1. Objective
 Train and package the 4-class ML document classifier, build the financial field extractor, and produce reproducible academic evaluation metrics in Jupyter.
@@ -131,10 +131,10 @@ Train and package the 4-class ML document classifier, build the financial field 
 * **F7 / FR-7:** Jupyter evaluation notebook displaying precision, recall, F1-score, and confusion matrix.
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 3.1 (Dev A):** Create classifier training section in `scripts/train_models.py` (train `TfidfVectorizer` + calibrated `LinearSVC`/`LogisticRegression` on `data/processed/documents_dataset.csv`, save `models/doc_classifier.joblib`).
-* **Task 3.2 (Dev A):** Create `src/classifier.py` (load `doc_classifier.joblib`, run `classify_document(text)`, apply `< 0.60` low-confidence handling).
-* **Task 3.3 (Dev A):** Create `src/extractor.py` (extract `vendor_name`, `document_number`, `date`, `total_amount`, `tax_amount`, `currency` for `Invoice`/`Receipt` using regex patterns + `spaCy` `ORG` fallback; return `None` cleanly for missing fields).
-* **Task 3.4 (Dev A):** Create `notebooks/model_evaluation.ipynb` (load test split, print classification report, plot confusion matrix heatmap with `seaborn`/`matplotlib`).
+* **Task 3.1 (Dev A) [Done]:** Create classifier training section in `scripts/train_models.py` (train `TfidfVectorizer` + calibrated `LinearSVC`/`LogisticRegression` on `data/processed/documents_dataset.csv`, save `models/doc_classifier.joblib`).
+* **Task 3.2 (Dev A) [Done]:** Create `src/classifier.py` (load `doc_classifier.joblib`, run `classify_document(text)`, apply `< 0.60` low-confidence handling).
+* **Task 3.3 (Dev A) [Done]:** Create `src/extractor.py` (extract `vendor_name`, `document_number`, `date`, `total_amount`, `tax_amount`, `currency` for `Invoice`/`Receipt` using regex patterns + `spaCy` `ORG` fallback; return `None` cleanly for missing fields).
+* **Task 3.4 (Dev A) [Done]:** Create `notebooks/model_evaluation.ipynb` (load test split, print classification report, plot confusion matrix heatmap with `seaborn`/`matplotlib`).
 
 ### 4. Dependencies on Previous Tasks
 * Milestone 1 (`data/processed/documents_dataset.csv`, `data/samples/`).
