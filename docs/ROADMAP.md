@@ -255,7 +255,7 @@ Make the live college demo smooth, visually convincing, and resilient by adding 
 
 ---
 
-## Milestone 7: Final QA, Documentation & Optional Stretch Polish (Hours 42–48 | Priority: Final Release)
+## Milestone 7: Final QA, Documentation & Optional Stretch Polish (Hours 42–48 | Priority: Final Release | Status: Completed)
 
 ### 1. Objective
 Ensure anyone (or any college lab PC) can set up and run DocSentinel from scratch, finalize `README.md`, and complete a timed live demo rehearsal.
@@ -267,9 +267,9 @@ Ensure anyone (or any college lab PC) can set up and run DocSentinel from scratc
   * **F12:** Simple summary analytics tab (counts by document class and risk level).
 
 ### 3. Independent Sub-Tasks & Files Likely to Be Created
-* **Task 7.1 (Dev A):** Write `README.md` with step-by-step setup (`python -m venv`, `pip install -r requirements.txt`, `python -m spacy download en_core_web_sm`, optional retrain commands, `streamlit run app.py`, and Jupyter notebook path).
-* **Task 7.2 (Joint):** Perform a clean test run (delete `data/docsentinel.db`, launch `streamlit run app.py`, confirm auto-seeding works on first launch, and rehearse the 5-minute viva demo script).
-* **Task 7.3 (Optional Stretch - Dev B/A):** Implement `F11` or `F12` only if Tasks 7.1 and 7.2 are already 100% complete.
+* **Task 7.1 (Dev A) [Done]:** Write `README.md` with step-by-step setup (`python -m venv`, `pip install -r requirements.txt`, `python -m spacy download en_core_web_sm`, optional retrain commands, `streamlit run app.py`, and Jupyter notebook path).
+* **Task 7.2 (Joint) [Done]:** Perform a clean test run (delete `data/docsentinel.db`, launch `streamlit run app.py`, confirm auto-seeding works on first launch, and rehearse the 5-minute viva demo script).
+* **Task 7.3 (Optional Stretch - Dev B/A) [Deferred]:** Optional `F11`/`F12` stretch items deferred per user scope selection (Tasks 7.1 + 7.2 release freeze).
 
 ### 4. Dependencies on Previous Tasks
 * Milestones 5 and 6.
